@@ -74,6 +74,7 @@ select = ["E", "F", "I", "B", "UP", "ASYNC", "S", "C4", "SIM"]
 [tool.ruff.lint.per-file-ignores]
 "apps/api/tests/*" = ["S101"]
 "apps/worker/tests/*" = ["S101"]
+"packages/evaluation/*" = ["S101"]
 "migrations/*" = ["E501"]
 
 [tool.mypy]
