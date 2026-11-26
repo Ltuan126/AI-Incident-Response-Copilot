@@ -68,6 +68,9 @@ addopts = "-q"
 line-length = 100
 target-version = "py312"
 
+[tool.ruff.format]
+exclude = ["*.md", "migrations/"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "ASYNC", "S", "C4", "SIM"]
 
