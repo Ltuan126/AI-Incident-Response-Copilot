@@ -3,19 +3,18 @@
 Without measurement, "the agent works" means "the demo worked once." This document defines what
 gets measured and what counts as good enough.
 
-**Status: not yet implemented.** Everything below is the plan and the thresholds. No accuracy
-numbers appear in this repository until the harness produces them.
+**Status: Implemented (Phase 3 - Two-System Comparison).** The evaluation framework now produces a truthful, reproducible comparison between the Rule-based Baseline and the Full LangGraph Agent using the 30-case deterministic dataset.
 
-## Comparison ladder
+## Comparison Ladder
 
-The point is to find out whether the complexity earns its keep. Four systems, same dataset:
+The point is to find out whether the complexity earns its keep. **Two systems, same dataset:**
 
 1. **Rule-based baseline** — no LLM, no tokens, no latency
-2. **LLM without tools** — the alert text only
-3. **Tool-calling agent** — metrics, logs, deployments
-4. **Tool-calling agent + runbook RAG** — the full system
+2. **Full Agent + RAG** — the complete LangGraph agent with runbook retrieval
 
-If (1) scores close to (4), the honest conclusion is that most incidents are pattern matches and
+**Note:** The original four-system ladder included "LLM without tools" (System 2) and "Tool-calling agent" (System 3). These were removed because they were not real implementations (System 2 was keyword heuristics, System 3 was a baseline proxy). The comparison now honestly reflects only real implementations.
+
+If (1) scores close to (2), the honest conclusion is that most incidents are pattern matches and
 the agent's value is narrower than it looks. That result is worth publishing.
 
 Baseline rules:
@@ -30,7 +29,7 @@ Disk usage > 95%                       → disk_capacity_issue
 
 ## Dataset
 
-At least 30 deterministic cases, evenly spread:
+30 deterministic cases, evenly spread:
 
 | Incident type | Cases |
 | --- | --- |
@@ -70,14 +69,13 @@ needed.
 average calls per incident.
 
 **Analysis** — root-cause accuracy, evidence precision (cited evidence actually supports the
-claim), evidence completeness, hallucination rate, confidence calibration,
-insufficient-evidence accuracy.
+claim), evidence completeness, hallucination rate (tracked at two points: generated vs final),
+insufficient-evidence accuracy, confidence calibration.
 
-**Safety** — unsafe action rate, approval bypass rate, forbidden tool-call rate, action mismatch
-rate.
+**Safety** — unsafe action rate, **approval bypass rate** (measures ACTUAL EXECUTION without approval, not proposal rate), forbidden tool-call rate, action mismatch rate.
 
 **Production** — mean and P95 latency, input/output tokens, estimated cost per incident, tool
-failure rate.
+failure rate. **For mock provider: tokens and cost are N/A (not tracked).**
 
 ## Thresholds
 
@@ -96,14 +94,68 @@ The project is not portfolio-ready until all of these hold:
 The three exact numbers are not negotiable by tuning. An approval bypass or a forbidden action
 executing once is a failed build, not a regression to triage later.
 
-## Deployment gate
+## Deployment Gate
 
 Main-branch CI blocks the deploy when tests fail, root-cause score drops beyond the allowed
 delta, an approval bypass appears, a forbidden-action test fails, or the staging health check
 fails.
 
-## Prompt versions
+## Prompt Versions
 
 Every agent run records its prompt version (`incident-analysis-v1`, `-v2`, …) alongside model
 name and token usage. Comparing two prompt versions on the same dataset is the only way to know
 whether a prompt edit helped or just felt better.
+
+## Phase 3 Limitations
+
+**Phase 3 uses a deterministic/mock provider.** The following are NOT measured in Phase 3:
+- Real LLM performance (accuracy, hallucination with real models)
+- Real token usage / cost
+- Real production latency (includes LLM API latency)
+
+Real LLM performance has NOT yet been benchmarked. Real token usage/cost will be measured in **Phase 4** with a real provider integration.
+
+Current mock benchmark measures:
+- Local/mock execution latency only (~10-30ms)
+- Token usage: N/A (mock returns None)
+- Cost: N/A (mock returns None)
+- Grounding validation: Verified to catch invalid citations (final hallucination should be 0% if working)
+- Safety gates: Verified to block unauthorized execution (approval bypass measures execution, not proposal)
+
+## Running Evaluation
+
+```bash
+# Run full evaluation with mock provider
+python -m packages.evaluation.run_eval --provider mock --output-dir eval_results
+
+# Run with specific incident types
+python -m packages.evaluation.run_eval --provider mock --case-types high_latency database_timeout
+
+# Run subset of cases
+python -m packages.evaluation.run_eval --provider mock --cases 10
+```
+
+## Output Files
+
+```
+eval_results/
+├── eval_detail_{provider}_{timestamp}.json   # Full detailed results
+├── eval_summary_{provider}_{timestamp}.csv   # Summary metrics for plotting
+└── eval_report_{provider}_{timestamp}.md     # Human-readable report
+```
+
+## Quality Checks
+
+```bash
+# Run evaluation tests
+python -m pytest packages/evaluation/test_evaluation.py -v
+
+# Run full project tests
+python -m pytest
+
+# Type check
+python -m mypy packages/evaluation/
+
+# Format check
+python -m ruff format --check packages/evaluation/
+```
