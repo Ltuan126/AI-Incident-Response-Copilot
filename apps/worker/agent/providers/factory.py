@@ -11,6 +11,7 @@ Local dev / CI:
 Demo:
     LLM_PROVIDER=anthropic   ANTHROPIC_API_KEY=sk-ant-...
     LLM_PROVIDER=openai      OPENAI_API_KEY=sk-...
+    LLM_PROVIDER=gemini      GEMINI_API_KEY=...  (free: aistudio.google.com)
 """
 
 from __future__ import annotations
@@ -61,6 +62,19 @@ def build_provider(settings: Settings) -> LLMProvider:
             base_url=settings.llm_base_url,
         )
 
+    if provider_name == "gemini":
+        from apps.worker.agent.providers.gemini import GeminiProvider
+
+        api_key = settings.gemini_api_key or settings.llm_api_key
+        if not api_key:
+            raise ValueError("GEMINI_API_KEY (or LLM_API_KEY) must be set when LLM_PROVIDER=gemini")
+        logger.info("llm_provider_selected", provider="gemini", model=settings.llm_model)
+        return GeminiProvider(
+            api_key=api_key,
+            model=settings.llm_model,
+            timeout=settings.llm_timeout_seconds,
+        )
+
     raise ValueError(
-        f"Unknown LLM_PROVIDER '{provider_name}'. Supported values: mock, anthropic, openai"
+        f"Unknown LLM_PROVIDER '{provider_name}'. Supported values: mock, anthropic, openai, gemini"
     )

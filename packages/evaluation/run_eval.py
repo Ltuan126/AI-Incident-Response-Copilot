@@ -580,7 +580,7 @@ def main() -> None:
     parser.add_argument(
         "--provider",
         default="mock",
-        choices=["mock", "anthropic", "openai"],
+        choices=["mock", "anthropic", "openai", "gemini"],
         help="LLM provider to use",
     )
     parser.add_argument("--output-dir", default="eval_results", help="Directory to write reports")

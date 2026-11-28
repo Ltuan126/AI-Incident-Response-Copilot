@@ -29,6 +29,10 @@ MODEL_PRICING = {
     "claude-3-opus-20240229": {"input": 15.00, "output": 75.00},
     "gpt-4o": {"input": 5.00, "output": 15.00},
     "gpt-4o-mini": {"input": 0.15, "output": 0.60},
+    # Gemini (Google AI Studio pricing)
+    "gemini-1.5-flash": {"input": 0.075, "output": 0.30},
+    "gemini-1.5-pro": {"input": 1.25, "output": 5.00},
+    "gemini-2.0-flash-exp": {"input": 0.075, "output": 0.30},
     # "mock" intentionally omitted - cost is not applicable
 }
 

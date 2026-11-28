@@ -22,6 +22,7 @@ dependencies = [
     "langgraph>=1.0",
     "openai>=1.58",
     "anthropic>=0.45",
+    "google-generativeai>=0.8",
 ]
 
 [project.optional-dependencies]
