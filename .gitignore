@@ -25,3 +25,6 @@ dist/
 mlruns/
 .DS_Store
 *.log
+
+# Evaluation outputs
+eval_results/
